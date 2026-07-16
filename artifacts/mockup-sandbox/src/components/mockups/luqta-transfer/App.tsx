@@ -120,7 +120,7 @@ export default function App() {
               <header className="sticky top-0 bg-white/80 backdrop-blur-md shadow-sm z-20 px-4 py-3 flex justify-between items-center">
                  <div className="flex-1" />
                  <div className="flex items-center gap-2">
-                   <span className="font-bold text-[#114B3A] text-lg">بنك الخليج</span>
+                   <span className="font-bold text-[#114B3A] text-lg">بنك إنماء</span>
                    <div className="w-8 h-8 bg-[#114B3A] rounded flex items-center justify-center text-white font-bold text-sm">
                      ل
                    </div>
