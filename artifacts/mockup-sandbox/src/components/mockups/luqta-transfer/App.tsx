@@ -1,13 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, ReferenceLine
-} from 'recharts';
-import {
-  Bell, CheckCircle, Sparkles, ArrowRight, Zap, Eye, RefreshCw,
-  TrendingUp, Star, Shield, Clock
-} from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { Bell, CheckCircle, ArrowRight, Zap, Eye, RefreshCw, TrendingUp, Shield, Clock, ChevronLeft } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -22,64 +16,105 @@ const CHART_DATA = [
   { day: 'الخميس',   rate: 3.68 },
   { day: 'الجمعة',   rate: 3.65 },
 ];
-
 const CURRENT_RATE = 3.65;
 const BEST_RATE = 3.78;
 
 const pageVariants = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
-  exit:    { opacity: 0, y: -20, transition: { duration: 0.25 } },
+  initial: { opacity: 0, x: 30 },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.35, ease: 'easeOut' } },
+  exit:    { opacity: 0, x: -30, transition: { duration: 0.2 } },
 };
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-100 text-right" dir="rtl">
-        <div className="text-xs text-gray-500 mb-1">{label}</div>
-        <div className="text-[#114B3A] font-bold text-lg">{payload[0].value}</div>
-      </div>
-    );
-  }
-  return null;
-};
+const GeometricBg = () => (
+  <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" aria-hidden>
+    {/* Large rear shape */}
+    <div style={{
+      position:'absolute', left:0, top:0,
+      width:'58%', height:'120%',
+      background:'#C97B6B',
+      opacity: 0.85,
+      transform:'translateX(-28%) skewX(-10deg)',
+      transformOrigin:'top left',
+    }} />
+    {/* Medium overlay shape */}
+    <div style={{
+      position:'absolute', left:0, top:'8%',
+      width:'42%', height:'100%',
+      background:'#A8594A',
+      opacity: 0.65,
+      transform:'translateX(-10%) skewX(-10deg)',
+      transformOrigin:'top left',
+    }} />
+  </div>
+);
 
-const StepIndicator = ({ currentScreen }: { currentScreen: Screen }) => {
-  const steps = [
-    { id: 'details', label: 'التفاصيل', index: 1 },
-    { id: 'monitoring', label: 'المراقبة', index: 2 },
-    { id: 'execution', label: 'التنفيذ', index: 3 },
-  ];
-  
-  let currentIndex = 1;
-  if (currentScreen === 'monitoring') currentIndex = 2;
-  if (currentScreen === 'execution') currentIndex = 3;
+const NavBar = ({ title, onBack, backTestId }: { title: string; onBack?: () => void; backTestId?: string }) => (
+  <header className="flex items-center justify-between px-5 py-4 bg-[#0B1D3A] shrink-0 z-20 relative">
+    <div style={{height:1, background:'rgba(255,255,255,0.08)', position:'absolute', bottom:0, left:0, right:0}} />
+    <div className="flex items-center gap-2">
+      <div style={{
+        width:34, height:34, background:'#C97B6B', borderRadius:6,
+        display:'flex', alignItems:'center', justifyContent:'center',
+        fontWeight:800, color:'white', fontSize:15, fontFamily:'Tajawal,sans-serif'
+      }}>إ</div>
+      <span style={{color:'white', fontWeight:700, fontSize:15}}>بنك إنماء</span>
+    </div>
+    <span style={{color:'white', fontWeight:700, fontSize:16, position:'absolute', left:'50%', transform:'translateX(-50%)'}}>
+      {title}
+    </span>
+    {onBack ? (
+      <button onClick={onBack} data-testid={backTestId} style={{color:'rgba(255,255,255,0.7)', display:'flex', alignItems:'center', gap:4, fontSize:13}}>
+        <ChevronLeft size={16}/> رجوع
+      </button>
+    ) : <div style={{width:60}}/>}
+  </header>
+);
 
+const StepBar = ({ step }: { step: 1|2|3 }) => {
+  const steps = ['التفاصيل','المراقبة','التنفيذ'];
   return (
-    <div className="px-8 py-5 bg-white border-b border-gray-50 flex justify-center">
-      <div className="flex justify-between items-center relative z-10 w-full max-w-[260px]">
-        <div className="absolute top-4 left-2 right-2 h-[2px] bg-gray-200 -z-10 overflow-hidden">
-           <div 
-             className="h-full bg-[#114B3A] transition-all duration-500 absolute right-0 top-0 bottom-0" 
-             style={{ width: currentIndex === 1 ? '0%' : currentIndex === 2 ? '50%' : '100%' }} 
-           />
-        </div>
-        
-        {steps.map(step => {
-          const isActive = currentIndex === step.index;
-          const isDone = currentIndex > step.index;
-          return (
-            <div key={step.id} className="flex flex-col items-center">
-               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-sm transition-colors border-2 ${isActive ? 'bg-[#114B3A] text-white border-[#114B3A]' : isDone ? 'bg-[#D4AF37] text-white border-[#D4AF37]' : 'bg-white text-gray-400 border-gray-200'}`}>
-                 {step.index}
-               </div>
-               <div className={`text-[11px] mt-2 font-bold ${isActive ? 'text-[#114B3A]' : isDone ? 'text-[#D4AF37]' : 'text-gray-400'}`}>
-                 {step.label}
-               </div>
+    <div style={{background:'#0B1D3A', padding:'12px 24px 16px', display:'flex', alignItems:'flex-start', gap:0}} className="z-10 relative">
+      {steps.map((label, i) => {
+        const n = i+1;
+        const done = step > n;
+        const active = step === n;
+        return (
+          <React.Fragment key={i}>
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
+              <div style={{
+                width:28, height:28, borderRadius:'50%',
+                background: done ? '#C97B6B' : active ? '#C97B6B' : 'rgba(255,255,255,0.1)',
+                border: active ? '2px solid #D9968A' : done ? 'none' : '2px solid rgba(255,255,255,0.15)',
+                display:'flex', alignItems:'center', justifyContent:'center',
+                color:'white', fontSize:12, fontWeight:700,
+                boxShadow: active ? '0 0 0 4px rgba(201,123,107,0.25)' : 'none',
+              }}>
+                {done ? <CheckCircle size={14}/> : n}
+              </div>
+              <span style={{color: active||done ? '#D9968A' : 'rgba(255,255,255,0.3)', fontSize:10, marginTop:5, fontWeight:600}}>
+                {label}
+              </span>
             </div>
-          )
-        })}
-      </div>
+            {i < 2 && (
+              <div style={{
+                flex:1, height:2, background: done ? '#C97B6B' : 'rgba(255,255,255,0.1)',
+                marginTop:14, marginRight:8, marginLeft:8, borderRadius:2,
+                transition:'background 0.4s'
+              }}/>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
+const ChartTooltip = ({ active, payload, label }: any) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{background:'#0B1D3A',border:'1px solid rgba(201,123,107,0.3)',borderRadius:12,padding:'8px 14px',direction:'rtl'}}>
+      <div style={{color:'rgba(255,255,255,0.6)',fontSize:11,marginBottom:2}}>{label}</div>
+      <div style={{color:'#C97B6B',fontWeight:800,fontSize:16}}>{payload[0].value}</div>
     </div>
   );
 };
@@ -88,494 +123,470 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
   const [showAlert, setShowAlert] = useState(false);
   const [transferData, setTransferData] = useState({
-    amount: '5000',
-    fromCurrency: 'SAR',
-    toCurrency: 'USD',
-    country: 'الولايات المتحدة',
-    waitingPeriod: '5',
-    autoTransfer: true,
+    amount: '5000', fromCurrency: 'SAR', toCurrency: 'USD',
+    country: 'الولايات المتحدة', waitingPeriod: '5', autoTransfer: true,
   });
 
-  const amountNum = parseFloat(transferData.amount.replace(/,/g, '') || '0');
-  const expectedSavings = ((BEST_RATE - CURRENT_RATE) * amountNum).toFixed(2);
+  const amountNum = parseFloat(transferData.amount.replace(/,/g,'') || '0');
+  const expectedSavings = ((BEST_RATE - CURRENT_RATE) * amountNum).toFixed(0);
 
   useEffect(() => {
     if (currentScreen === 'monitoring') {
-      const timer = setTimeout(() => setShowAlert(true), 4000);
-      return () => clearTimeout(timer);
-    } else {
-      setShowAlert(false);
+      const t = setTimeout(() => setShowAlert(true), 4000);
+      return () => clearTimeout(t);
+    } else { 
+      setShowAlert(false); 
     }
   }, [currentScreen]);
 
   return (
-    <div dir="rtl" lang="ar" style={{ fontFamily: "'Tajawal', sans-serif" }} className="min-h-screen bg-black/5 flex items-center justify-center">
+    <div dir="rtl" lang="ar" style={{fontFamily:"'Tajawal',sans-serif"}}
+      className="min-h-screen bg-gray-900 flex items-center justify-center">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        .hide-scroll::-webkit-scrollbar{display:none}
+        .hide-scroll{-ms-overflow-style:none;scrollbar-width:none}
       `}</style>
-      <div className="w-full max-w-md h-[100dvh] bg-[#F8F9FA] relative shadow-2xl mx-auto overflow-hidden flex flex-col sm:h-[850px] sm:rounded-[40px] sm:border-8 sm:border-gray-900">
+
+      <div className="w-full max-w-md min-h-screen relative bg-[#0B1D3A] flex flex-col overflow-hidden shadow-2xl sm:min-h-0 sm:h-[850px] sm:rounded-[40px]">
         <AnimatePresence mode="wait">
+          
           {currentScreen === 'home' && (
-            <motion.div key="home" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 overflow-y-auto pb-6 flex flex-col custom-scrollbar">
-              <header className="sticky top-0 bg-white/80 backdrop-blur-md shadow-sm z-20 px-4 py-3 flex justify-between items-center">
-                 <div className="flex-1" />
-                 <div className="flex items-center gap-2">
-                   <span className="font-bold text-[#114B3A] text-lg">بنك إنماء</span>
-                   <div className="w-8 h-8 bg-[#114B3A] rounded flex items-center justify-center text-white font-bold text-sm">
-                     ل
-                   </div>
-                 </div>
-              </header>
-              
-              <div className="bg-[#114B3A] rounded-3xl mx-4 mt-4 p-8 text-center flex flex-col items-center shadow-lg relative overflow-hidden">
-                <Sparkles className="text-[#D4AF37] w-12 h-12 mb-4" />
-                <h1 className="text-3xl font-bold text-white">لقطة للتحويل الذكي</h1>
-                <h2 className="text-[#D4AF37] font-medium mt-2">حوّل في اللحظة المثالية</h2>
-                <p className="text-white/80 text-sm mt-4 leading-relaxed">نراقب أسعار الصرف لحظة بلحظة ونُنفّذ تحويلك تلقائياً عند الوصول إلى أفضل سعر ممكن، مما يوفر عليك المال والوقت.</p>
-                
-                <div className="h-px w-full bg-[#D4AF37]/30 my-6" />
-                
-                <div className="flex justify-around w-full">
-                  <div className="text-center">
-                    <div className="text-[#D4AF37] font-bold text-xl">٣ ملايين+</div>
-                    <div className="text-white/60 text-xs mt-1">عميل يثق بنا</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-[#D4AF37] font-bold text-xl">٩٩.٩٪</div>
-                    <div className="text-white/60 text-xs mt-1">دقة في التنبيهات</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-[#D4AF37] font-bold text-xl">مجاناً</div>
-                    <div className="text-white/60 text-xs mt-1">بدون رسوم</div>
-                  </div>
+            <motion.div key="home" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 overflow-y-auto hide-scroll flex flex-col bg-[#0B1D3A]">
+              <div className="px-5 pt-6 pb-4 flex justify-between items-center relative z-10">
+                <div className="flex items-center gap-2">
+                  <div className="w-[34px] h-[34px] bg-[#C97B6B] rounded-md flex items-center justify-center font-extrabold text-white text-[15px]">إ</div>
+                  <span className="text-white font-bold text-base">بنك إنماء</span>
                 </div>
+                <button className="bg-[#C97B6B] text-white rounded-full px-4 py-1.5 text-sm font-bold">تسجيل الدخول</button>
               </div>
               
-              <div className="mx-4 mt-8 flex-1">
-                <h3 className="text-lg font-bold text-[#114B3A] mb-4 px-2">لماذا لقطة؟</h3>
-                <div className="space-y-3">
-                  <div className="bg-white rounded-2xl shadow-sm p-4 flex items-start gap-3 border border-gray-100">
-                    <div className="bg-[#E8F5F1] p-2 rounded-full shrink-0">
-                      <Eye className="w-5 h-5 text-[#114B3A]" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-[#114B3A] text-sm mb-1">مراقبة ذكية</div>
-                      <div className="text-gray-500 text-xs font-medium">نتابع سعر الصرف على مدار الساعة</div>
-                    </div>
+              <div className="relative min-h-[360px] overflow-hidden">
+                <GeometricBg />
+                <div className="relative z-10 px-6 pt-8 pb-12 text-right">
+                  <div className="inline-flex bg-[#C97B6B]/20 border border-[#C97B6B]/40 text-[#D9968A] rounded-full px-3 py-1 text-xs font-bold mb-4">
+                    خدمة حصرية من بنك إنماء
                   </div>
-                  <div className="bg-white rounded-2xl shadow-sm p-4 flex items-start gap-3 border border-gray-100">
-                    <div className="bg-[#FEF9E7] p-2 rounded-full shrink-0">
-                      <Bell className="w-5 h-5 text-[#D4AF37]" />
+                  <h1 className="text-4xl font-extrabold text-white leading-tight mb-2">
+                    لقطة<br/><span className="text-[#C97B6B]">للتحويل الذكي</span>
+                  </h1>
+                  <p className="text-white/70 text-sm leading-relaxed mt-3 max-w-[220px] mr-0 ml-auto text-right">
+                    نراقب أسعار الصرف ونُنفّذ تحويلك عند الوصول للسعر المثالي — تلقائياً
+                  </p>
+                  
+                  <div className="flex gap-5 mt-8 justify-end">
+                    <div className="text-right">
+                      <div className="text-[#C97B6B] font-bold text-lg">٣م+</div>
+                      <div className="text-white/50 text-xs mt-0.5">عميل</div>
                     </div>
-                    <div>
-                      <div className="font-bold text-[#114B3A] text-sm mb-1">تنبيهات فورية</div>
-                      <div className="text-gray-500 text-xs font-medium">نُبلّغك فور توفر سعر أفضل</div>
+                    <div className="text-right">
+                      <div className="text-[#C97B6B] font-bold text-lg">٩٩.٩٪</div>
+                      <div className="text-white/50 text-xs mt-0.5">دقة</div>
                     </div>
-                  </div>
-                  <div className="bg-white rounded-2xl shadow-sm p-4 flex items-start gap-3 border border-gray-100">
-                    <div className="bg-[#E8F5F1] p-2 rounded-full shrink-0">
-                      <Zap className="w-5 h-5 text-[#114B3A]" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-[#114B3A] text-sm mb-1">تحويل تلقائي</div>
-                      <div className="text-gray-500 text-xs font-medium">ننفّذ التحويل تلقائياً بأفضل سعر</div>
+                    <div className="text-right">
+                      <div className="text-[#C97B6B] font-bold text-lg">٠</div>
+                      <div className="text-white/50 text-xs mt-0.5">رسوم</div>
                     </div>
                   </div>
                 </div>
               </div>
               
-              <div className="mx-4 mt-8 mb-6">
+              <div className="bg-[#F5E6E3] pt-8 pb-6 px-5 flex-1">
+                <h2 className="text-[#0B1D3A] font-bold text-base mb-4 text-right">كيف تعمل الخدمة؟</h2>
+                
+                <div className="flex items-start gap-4 mb-5 text-right">
+                  <div className="w-11 h-11 bg-[#0B1D3A] rounded-xl flex items-center justify-center shrink-0">
+                    <Eye className="text-[#C97B6B] w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[#0B1D3A] font-bold text-sm">مراقبة ذكية</div>
+                    <div className="text-gray-500 text-xs mt-0.5">نتابع سعر الصرف على مدار الساعة ونرصد أفضل الفرص</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-4 mb-5 text-right">
+                  <div className="w-11 h-11 bg-[#0B1D3A] rounded-xl flex items-center justify-center shrink-0">
+                    <Bell className="text-[#C97B6B] w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[#0B1D3A] font-bold text-sm">تنبيه فوري</div>
+                    <div className="text-gray-500 text-xs mt-0.5">نُبلّغك في اللحظة المناسبة بأفضل سعر</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-4 mb-5 text-right">
+                  <div className="w-11 h-11 bg-[#0B1D3A] rounded-xl flex items-center justify-center shrink-0">
+                    <Zap className="text-[#C97B6B] w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[#0B1D3A] font-bold text-sm">تحويل تلقائي</div>
+                    <div className="text-gray-500 text-xs mt-0.5">ننفّذ التحويل دون الحاجة لتدخل منك</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="px-5 pb-8 bg-[#F5E6E3]">
                 <motion.button 
-                  whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                  onClick={() => setCurrentScreen('details')}
                   data-testid="start-transfer-btn"
-                  className="w-full bg-[#114B3A] text-white rounded-full py-5 text-lg font-bold flex items-center justify-center gap-2 shadow-xl"
+                  onClick={() => setCurrentScreen('details')}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="w-full bg-[#0B1D3A] text-white rounded-full py-4 font-bold text-base flex justify-center items-center gap-2"
                 >
-                  <Sparkles className="w-5 h-5 text-[#D4AF37]" />
-                  ابدأ التحويل الذكي
+                  ابدأ التحويل الذكي ←
                 </motion.button>
-              </div>
-              
-              <div className="mx-4 mt-2 mb-4 flex gap-4 justify-center text-xs text-gray-400 font-medium">
-                <div className="flex items-center gap-1">
-                  <Shield className="w-4 h-4" /> مرخص من ساما
-                </div>
-                <div className="flex items-center gap-1">
-                  <Clock className="w-4 h-4" /> دعم ٢٤/٧
+            
+                <div className="flex gap-6 justify-center mt-4 text-xs text-gray-400">
+                  <div className="flex items-center gap-1"><Shield className="w-4 h-4"/> مرخص من ساما</div>
+                  <div className="flex items-center gap-1"><Clock className="w-4 h-4"/> دعم ٢٤/٧</div>
                 </div>
               </div>
             </motion.div>
           )}
 
           {currentScreen === 'details' && (
-            <motion.div key="details" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 flex flex-col relative h-full">
-              <header className="bg-white flex items-center py-4 px-4 border-b border-gray-100 z-10 shrink-0">
-                <div className="w-16 text-right">
-                  <button onClick={() => setCurrentScreen('home')} data-testid="back-to-home-btn" className="flex items-center gap-1 text-gray-500 hover:text-[#114B3A] text-sm font-bold transition-colors">
-                    <ArrowRight className="w-4 h-4" /> رجوع
-                  </button>
-                </div>
-                <div className="flex-1 text-center font-bold text-[#114B3A] text-lg">
-                  تفاصيل التحويل
-                </div>
-                <div className="w-16 text-left text-gray-400 text-sm font-bold">١/٣</div>
-              </header>
+            <motion.div key="details" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 flex flex-col bg-[#F5E6E3] overflow-hidden">
+              <NavBar title="تفاصيل التحويل" onBack={() => setCurrentScreen('home')} backTestId="back-to-home-btn" />
+              <StepBar step={1} />
               
-              <StepIndicator currentScreen={currentScreen} />
-              
-              <div className="flex-1 overflow-y-auto px-4 mt-5 space-y-5 pb-32 custom-scrollbar">
-                <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-50">
-                  <div className="text-sm font-bold text-gray-500 mb-3">مبلغ التحويل</div>
-                  <input 
-                    type="text"
-                    data-testid="transfer-amount-input"
-                    value={transferData.amount}
-                    onChange={(e) => setTransferData({ ...transferData, amount: e.target.value })}
-                    className="w-full text-4xl font-bold text-right text-[#114B3A] border-none outline-none bg-transparent placeholder-gray-200"
-                    placeholder="0"
-                  />
-                  <div className="mt-3 flex">
-                    <div className="bg-[#F8F9FA] text-gray-500 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-100">ريال سعودي</div>
-                  </div>
-                </div>
+              <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4 pb-28 text-right hide-scroll">
                 
-                <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-50">
-                  <div className="text-sm font-bold text-gray-500 mb-3">من / إلى</div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1">
-                      <Select value={transferData.fromCurrency} onValueChange={(v) => setTransferData({...transferData, fromCurrency: v})}>
-                        <SelectTrigger data-testid="from-currency-select" className="bg-[#F8F9FA] border-0 rounded-2xl h-14 font-bold text-[#114B3A] px-4 w-full shadow-none focus:ring-1 focus:ring-[#114B3A]/30">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent dir="rtl">
-                          <SelectItem value="SAR" className="font-bold">SAR ريال سعودي</SelectItem>
-                          <SelectItem value="AED" className="font-bold">AED درهم إماراتي</SelectItem>
-                          <SelectItem value="KWD" className="font-bold">KWD دينار كويتي</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <button className="bg-[#E8F5F1] text-[#114B3A] rounded-full p-3 shrink-0 hover:bg-[#114B3A]/10 transition-colors">
-                      <RefreshCw className="w-5 h-5" />
-                    </button>
-                    <div className="flex-1">
-                      <Select value={transferData.toCurrency} onValueChange={(v) => setTransferData({...transferData, toCurrency: v})}>
-                        <SelectTrigger data-testid="to-currency-select" className="bg-[#F8F9FA] border-0 rounded-2xl h-14 font-bold text-[#114B3A] px-4 w-full shadow-none focus:ring-1 focus:ring-[#114B3A]/30">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent dir="rtl">
-                          <SelectItem value="USD" className="font-bold">USD دولار أمريكي</SelectItem>
-                          <SelectItem value="EUR" className="font-bold">EUR يورو</SelectItem>
-                          <SelectItem value="GBP" className="font-bold">GBP جنيه إسترليني</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="mt-4 flex">
-                    <div className="bg-[#FEF9E7] text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold border border-[#D4AF37]/20">١ ريال = ٠.٢٧ دولار</div>
-                  </div>
-                </div>
-                
-                <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-50">
-                  <div className="text-sm font-bold text-gray-500 mb-3">الدولة المستقبِلة</div>
-                  <Select value={transferData.country} onValueChange={(v) => setTransferData({...transferData, country: v})}>
-                     <SelectTrigger data-testid="country-select" className="bg-[#F8F9FA] border-0 rounded-2xl h-14 font-bold text-[#114B3A] px-4 shadow-none focus:ring-1 focus:ring-[#114B3A]/30">
-                       <SelectValue />
-                     </SelectTrigger>
-                     <SelectContent dir="rtl">
-                       <SelectItem value="الولايات المتحدة" className="font-bold">الولايات المتحدة</SelectItem>
-                       <SelectItem value="بريطانيا" className="font-bold">بريطانيا</SelectItem>
-                       <SelectItem value="ألمانيا" className="font-bold">ألمانيا</SelectItem>
-                       <SelectItem value="كندا" className="font-bold">كندا</SelectItem>
-                     </SelectContent>
-                   </Select>
-                </div>
-                
-                <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-50">
-                  <div className="text-sm font-bold text-gray-500 mb-3">مدة الانتظار</div>
-                  <Select value={transferData.waitingPeriod} onValueChange={(v) => setTransferData({...transferData, waitingPeriod: v})}>
-                     <SelectTrigger data-testid="waiting-period-select" className="bg-[#F8F9FA] border-0 rounded-2xl h-14 font-bold text-[#114B3A] px-4 shadow-none focus:ring-1 focus:ring-[#114B3A]/30">
-                       <SelectValue />
-                     </SelectTrigger>
-                     <SelectContent dir="rtl">
-                       <SelectItem value="3" className="font-bold">3 أيام</SelectItem>
-                       <SelectItem value="5" className="font-bold">5 أيام</SelectItem>
-                       <SelectItem value="7" className="font-bold">أسبوع واحد</SelectItem>
-                     </SelectContent>
-                   </Select>
-                </div>
-                
-                <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-50 flex items-center justify-between">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                  <div className="text-xs text-gray-400 font-bold mb-3 uppercase tracking-wide">مبلغ التحويل</div>
                   <div>
-                    <div className="font-bold text-[#114B3A]">التحويل التلقائي</div>
-                    <div className="text-xs text-gray-400 mt-1 font-medium">ننفّذ التحويل عند أفضل سعر</div>
+                    <input 
+                      type="number"
+                      data-testid="transfer-amount-input"
+                      value={transferData.amount}
+                      onChange={(e) => setTransferData({...transferData, amount: e.target.value})}
+                      className="text-4xl font-extrabold text-[#0B1D3A] text-right border-none outline-none w-full bg-transparent"
+                    />
+                    <div className="mt-2">
+                      <span className="bg-[#0B1D3A]/8 text-[#0B1D3A] rounded-full px-3 py-1 text-xs font-bold inline-flex">ريال سعودي</span>
+                    </div>
                   </div>
-                  <Switch 
-                    checked={transferData.autoTransfer}
-                    onCheckedChange={(v) => setTransferData({...transferData, autoTransfer: v})}
-                    data-testid="auto-transfer-toggle"
-                    dir="ltr"
-                    className="data-[state=checked]:bg-[#114B3A]"
-                  />
+                  <div className="text-xs text-gray-400 mt-2">الحد: ٥٠٠ — ٥٠,٠٠٠ ريال</div>
                 </div>
                 
-                <div className="bg-[#E8F5F1] rounded-3xl p-5 border border-[#114B3A]/10">
-                   <div className="flex items-center gap-2 mb-4">
-                     <TrendingUp className="w-5 h-5 text-[#114B3A]" />
-                     <div className="font-bold text-[#114B3A]">ملخص سريع</div>
-                   </div>
-                   <div className="space-y-3">
-                     <div className="flex justify-between items-center">
-                       <span className="text-gray-500 text-sm font-medium">المبلغ</span>
-                       <span className="font-bold text-[#114B3A] text-sm">٥٬٠٠٠ ريال</span>
-                     </div>
-                     <div className="flex justify-between items-center">
-                       <span className="text-gray-500 text-sm font-medium">المستلم تقريباً</span>
-                       <span className="font-bold text-[#114B3A] text-sm">~١٬٣٤٩ دولار</span>
-                     </div>
-                     <div className="flex justify-between items-center">
-                       <span className="text-gray-500 text-sm font-medium">الرسوم</span>
-                       <span className="font-bold text-[#D4AF37] text-sm bg-[#FEF9E7] px-2 py-0.5 rounded border border-[#D4AF37]/20">مجاناً</span>
-                     </div>
-                   </div>
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                  <div className="text-xs text-gray-400 font-bold mb-3 uppercase tracking-wide">عملة التحويل</div>
+                  <div className="flex gap-2 items-center mt-3">
+                    <Select value={transferData.fromCurrency} onValueChange={(v) => setTransferData({...transferData, fromCurrency: v})}>
+                      <SelectTrigger data-testid="from-currency-select" className="bg-[#F5E6E3] border-0 rounded-xl h-12 flex-1 font-bold text-[#0B1D3A]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl">
+                        <SelectItem value="SAR">SAR</SelectItem>
+                        <SelectItem value="AED">AED</SelectItem>
+                        <SelectItem value="KWD">KWD</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    
+                    <button className="w-9 h-9 bg-[#0B1D3A] rounded-full flex items-center justify-center text-white shrink-0">
+                      <RefreshCw size={14} />
+                    </button>
+                    
+                    <Select value={transferData.toCurrency} onValueChange={(v) => setTransferData({...transferData, toCurrency: v})}>
+                      <SelectTrigger data-testid="to-currency-select" className="bg-[#F5E6E3] border-0 rounded-xl h-12 flex-1 font-bold text-[#0B1D3A]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl">
+                        <SelectItem value="USD">USD</SelectItem>
+                        <SelectItem value="EUR">EUR</SelectItem>
+                        <SelectItem value="GBP">GBP</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="mt-3">
+                    <span className="bg-[#C97B6B]/10 text-[#C97B6B] rounded-lg px-3 py-1.5 text-xs font-bold inline-flex">
+                      ١ ريال = ٠.٢٧ دولار • سعر حي
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                  <div>
+                    <div className="text-xs text-gray-400 font-bold mb-3 uppercase tracking-wide">الدولة</div>
+                    <Select value={transferData.country} onValueChange={(v) => setTransferData({...transferData, country: v})}>
+                      <SelectTrigger data-testid="country-select" className="bg-[#F5E6E3] border-0 rounded-xl h-12 font-bold text-[#0B1D3A]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl">
+                        <SelectItem value="الولايات المتحدة">الولايات المتحدة</SelectItem>
+                        <SelectItem value="بريطانيا">بريطانيا</SelectItem>
+                        <SelectItem value="ألمانيا">ألمانيا</SelectItem>
+                        <SelectItem value="كندا">كندا</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="h-px bg-gray-100 my-4" />
+                  <div>
+                    <div className="text-xs text-gray-400 font-bold mb-3 uppercase tracking-wide">مدة الانتظار</div>
+                    <Select value={transferData.waitingPeriod} onValueChange={(v) => setTransferData({...transferData, waitingPeriod: v})}>
+                      <SelectTrigger data-testid="waiting-period-select" className="bg-[#F5E6E3] border-0 rounded-xl h-12 font-bold text-[#0B1D3A]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl">
+                        <SelectItem value="٣ أيام">٣ أيام</SelectItem>
+                        <SelectItem value="٥ أيام">٥ أيام</SelectItem>
+                        <SelectItem value="أسبوع">أسبوع</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex items-center justify-between">
+                  <div>
+                    <div className="font-bold text-[#0B1D3A]">التحويل التلقائي</div>
+                    <div className="text-xs text-gray-400 mt-0.5">ننفّذ التحويل عند أفضل سعر</div>
+                  </div>
+                  <div dir="ltr">
+                    <Switch 
+                      data-testid="auto-transfer-toggle" 
+                      checked={transferData.autoTransfer} 
+                      onCheckedChange={(v) => setTransferData({...transferData, autoTransfer: v})}
+                      className="data-[state=checked]:bg-[#C97B6B]"
+                    />
+                  </div>
+                </div>
+                
+                <div className="bg-[#0B1D3A] rounded-2xl p-5 text-white">
+                  <div className="text-xs text-white/50 font-bold mb-3 uppercase tracking-wide">ملخص التحويل</div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-white/70">المبلغ</span>
+                    <span className="font-bold">٥٬٠٠٠ ريال</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-white/70">المستلم تقريباً</span>
+                    <span className="font-bold">~١٬٣٢٥ دولار</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-white/70">الرسوم</span>
+                    <span className="text-[#C97B6B] font-bold">مجاناً ٠٪</span>
+                  </div>
                 </div>
               </div>
               
-              <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-gray-100 p-4 z-20 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+              <div className="absolute bottom-0 left-0 right-0 bg-[#0B1D3A] px-4 py-4 border-t border-white/10 z-20">
                 <motion.button 
-                  whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  data-testid="monitor-rate-btn" 
                   onClick={() => setCurrentScreen('monitoring')}
-                  data-testid="monitor-rate-btn"
-                  className="w-full bg-[#114B3A] text-white rounded-full py-5 text-lg font-bold flex items-center justify-center gap-2 shadow-xl"
+                  whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  className="w-full bg-[#C97B6B] text-white rounded-full py-4 font-bold text-base"
                 >
                   بدء المراقبة
-                  <Eye className="w-5 h-5" />
                 </motion.button>
               </div>
             </motion.div>
           )}
 
           {currentScreen === 'monitoring' && (
-            <motion.div key="monitoring" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 flex flex-col h-full relative">
-              <header className="bg-white flex items-center py-4 px-4 border-b border-gray-100 z-10 shrink-0">
-                <div className="w-16 text-right">
-                  <button onClick={() => setCurrentScreen('details')} data-testid="back-to-details-btn" className="flex items-center gap-1 text-gray-500 hover:text-[#114B3A] text-sm font-bold transition-colors">
-                    <ArrowRight className="w-4 h-4" /> رجوع
-                  </button>
-                </div>
-                <div className="flex-1 text-center font-bold text-[#114B3A] text-lg">
-                  مراقبة السعر
-                </div>
-                <div className="w-16 text-left text-gray-400 text-sm font-bold">٢/٣</div>
-              </header>
+            <motion.div key="monitoring" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 flex flex-col bg-[#0B1D3A] overflow-hidden relative">
+              <GeometricBg />
+              <NavBar title="مراقبة السعر" onBack={() => setCurrentScreen('details')} backTestId="back-to-details-btn" />
+              <StepBar step={2} />
               
-              <StepIndicator currentScreen={currentScreen} />
-              
-              <div className="flex-1 overflow-y-auto pb-24 custom-scrollbar">
-                <div className="flex justify-center mt-6">
-                   <div className="bg-[#E8F5F1] rounded-full px-5 py-2.5 inline-flex items-center gap-2 shadow-sm border border-[#114B3A]/10">
-                     <div className="w-2.5 h-2.5 bg-[#114B3A] rounded-full animate-pulse" />
-                     <span className="text-[#114B3A] text-sm font-bold">جارٍ مراقبة السعر...</span>
-                   </div>
+              <div className="flex-1 overflow-y-auto px-4 py-5 pb-32 space-y-4 text-right hide-scroll relative z-10">
+                
+                <div className="flex justify-center">
+                  <div className="bg-[#C97B6B]/15 border border-[#C97B6B]/30 rounded-full px-5 py-2 inline-flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-[#C97B6B] animate-pulse" />
+                    <span className="text-[#D9968A] text-sm font-bold">جارٍ مراقبة السعر...</span>
+                  </div>
                 </div>
                 
-                <div className="flex gap-3 mt-6 px-4">
-                  <div className="bg-[#FEF9E7] rounded-3xl p-5 flex-1 shadow-sm border border-[#D4AF37]/30" data-testid="best-rate-display">
-                     <div className="flex items-center gap-1.5 mb-2">
-                       <Sparkles className="w-4 h-4 text-[#D4AF37]" />
-                       <span className="text-xs text-gray-500 font-bold">أفضل سعر متوقع</span>
-                     </div>
-                     <div className="text-3xl font-bold text-[#D4AF37]">٣.٧٨</div>
+                <div className="flex gap-3">
+                  <div className="bg-[#C97B6B] rounded-2xl p-5 flex-1 relative overflow-hidden" data-testid="best-rate-display">
+                    <div className="text-white/80 text-xs font-bold relative z-10">أفضل سعر</div>
+                    <div className="text-4xl font-extrabold text-white mt-1 relative z-10">٣.٧٨</div>
+                    <div className="text-white/60 text-xs mt-1 relative z-10">ريال/دولار</div>
+                    <div className="bg-white/20 text-white rounded-full px-2 py-0.5 text-[10px] font-bold mt-2 inline-block relative z-10">الهدف</div>
                   </div>
                   
-                  <div className="bg-white rounded-3xl p-5 flex-1 shadow-sm border border-gray-100" data-testid="current-rate-display">
-                     <div className="flex items-center gap-1.5 mb-2">
-                       <TrendingUp className="w-4 h-4 text-[#114B3A]" />
-                       <span className="text-xs text-gray-500 font-bold">السعر الحالي</span>
-                     </div>
-                     <div className="text-3xl font-bold text-[#114B3A]">٣.٦٥</div>
+                  <div className="bg-[#122244] border border-[#1A3060] rounded-2xl p-5 flex-1" data-testid="current-rate-display">
+                    <div className="text-white/60 text-xs font-bold">السعر الحالي</div>
+                    <div className="text-4xl font-extrabold text-white mt-1">٣.٦٥</div>
+                    <div className="text-white/40 text-xs mt-1">ريال/دولار</div>
+                    <div className="bg-emerald-500/20 text-emerald-400 rounded-full px-2 py-0.5 text-[10px] font-bold mt-2 inline-block">↑ مباشر</div>
                   </div>
                 </div>
                 
-                <div className="bg-white rounded-3xl shadow-sm mx-4 mt-4 p-5 border border-gray-100" data-testid="exchange-rate-chart">
-                   <div className="flex justify-between items-center mb-6">
-                     <div className="text-sm font-bold text-[#114B3A]">سعر الصرف — آخر ٧ أيام</div>
-                     <div className="text-[10px] text-gray-500 font-bold bg-gray-50 px-2 py-1 rounded">SAR/USD</div>
-                   </div>
-                   <div className="w-full h-[180px]" dir="ltr">
-                     <ResponsiveContainer width="100%" height="100%">
-                       <AreaChart data={CHART_DATA} margin={{ top: 10, right: 0, left: -30, bottom: 0 }}>
-                         <defs>
-                           <linearGradient id="colorRate" x1="0" y1="0" x2="0" y2="1">
-                             <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.25} />
-                             <stop offset="95%" stopColor="#D4AF37" stopOpacity={0} />
-                           </linearGradient>
-                         </defs>
-                         <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#9CA3AF', fontSize: 9, fontWeight: 700 }} />
-                         <YAxis domain={[3.60, 3.82]} axisLine={false} tickLine={false} tick={{ fill: '#9CA3AF', fontSize: 9 }} />
-                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3F4F6" />
-                         <Tooltip content={<CustomTooltip />} />
-                         <ReferenceLine y={3.65} stroke="#114B3A" strokeDasharray="4 3" label={{ position: 'insideTopLeft', value: 'الحالي', fill: '#114B3A', fontSize: 10, fontWeight: 'bold' }} />
-                         <Area type="monotone" dataKey="rate" stroke="#D4AF37" strokeWidth={3} fillOpacity={1} fill="url(#colorRate)" activeDot={{ r: 6, fill: '#114B3A', stroke: '#fff', strokeWidth: 2 }} />
-                       </AreaChart>
-                     </ResponsiveContainer>
-                   </div>
+                <div className="bg-[#122244] border border-[#1A3060] rounded-2xl p-5" data-testid="exchange-rate-chart">
+                  <div className="flex justify-between items-center mb-4">
+                    <div className="text-white font-bold text-sm">آخر ٧ أيام</div>
+                    <div className="text-white/40 text-xs font-mono">SAR/USD</div>
+                  </div>
+                  <div dir="ltr" className="h-[160px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={CHART_DATA} margin={{ top: 10, right: 0, left: -30, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="20%" stopColor="#C97B6B" stopOpacity={0.8} />
+                            <stop offset="100%" stopColor="#C97B6B" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+                        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'Tajawal' }} />
+                        <YAxis domain={[3.60, 3.82]} axisLine={false} tickLine={false} tickFormatter={v => v.toFixed(2)} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 9, fontFamily: 'Tajawal' }} />
+                        <Tooltip content={<ChartTooltip />} />
+                        <ReferenceLine y={3.78} stroke="#C97B6B" strokeDasharray="5 3" strokeWidth={1.5} />
+                        <Area type="monotone" dataKey="rate" stroke="#C97B6B" strokeWidth={2.5} fill="url(#coralGrad)" activeDot={{ r: 5, fill: '#C97B6B', stroke: '#0B1D3A', strokeWidth: 2 }} dot={false} />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
                 
-                <div className="bg-[#FEF9E7] border border-[#D4AF37]/30 rounded-3xl mx-4 mt-4 p-5 flex items-center justify-between shadow-sm" data-testid="expected-savings-display">
-                   <div>
-                     <div className="text-[#114B3A] font-bold text-sm">التوفير المتوقع</div>
-                     <div className="text-xs text-gray-500 mt-1 font-medium">بمقارنة أفضل سعر بالحالي</div>
-                   </div>
-                   <div className="text-2xl font-bold text-[#D4AF37]">{expectedSavings} ريال</div>
+                <div className="bg-[#C97B6B]/15 border border-[#C97B6B]/30 rounded-2xl p-5 flex items-center justify-between" data-testid="expected-savings-display">
+                  <div>
+                    <div className="text-[#D9968A] text-xs font-bold">التوفير المتوقع</div>
+                    <div className="text-white/40 text-xs mt-0.5">مقارنةً بالسعر الحالي</div>
+                  </div>
+                  <div className="text-2xl font-extrabold text-[#C97B6B]">{expectedSavings} ريال</div>
                 </div>
                 
-                <div className="mx-4 mt-6 mb-8">
-                  <motion.button 
-                    whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                    onClick={() => setShowAlert(true)}
-                    data-testid="view-alert-btn"
-                    className="w-full border-2 border-[#114B3A] text-[#114B3A] bg-transparent hover:bg-[#114B3A]/5 rounded-full py-4 text-sm font-bold flex items-center justify-center transition-colors"
-                  >
-                    عرض التنبيه الذكي
-                  </motion.button>
-                </div>
+                <button 
+                  data-testid="view-alert-btn"
+                  onClick={() => setShowAlert(true)}
+                  className="border border-[#C97B6B]/40 text-[#D9968A] rounded-full py-3.5 w-full font-bold text-sm bg-transparent mt-4 transition-colors hover:bg-white/5"
+                >
+                  عرض التنبيه الذكي
+                </button>
+                
               </div>
+              
+              <div className="absolute bottom-0 left-0 right-0 bg-[#0B1D3A] px-4 py-4 border-t border-white/10 z-20">
+                <motion.button 
+                  onClick={() => setCurrentScreen('execution')}
+                  whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  className="w-full bg-[#C97B6B] text-white rounded-full py-4 font-bold text-base"
+                >
+                  تنفيذ التحويل الآن
+                </motion.button>
+              </div>
+              
+              <AnimatePresence>
+                {showAlert && (
+                  <div className="absolute inset-0 bg-[#0B1D3A]/80 backdrop-blur-sm z-50 flex items-end">
+                    <motion.div 
+                      initial={{ y: 400, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: 400, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                      className="bg-[#122244] rounded-t-3xl border-t border-x border-[#C97B6B]/30 w-full p-8 relative"
+                    >
+                      <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-6" />
+                      
+                      <div className="w-16 h-16 bg-[#C97B6B] rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <Bell size={28} color="white" />
+                      </div>
+                      
+                      <div className="bg-[#C97B6B]/20 text-[#D9968A] rounded-full px-4 py-1 text-xs font-bold text-center mx-auto block w-fit mb-4">
+                        فرصة ذهبية
+                      </div>
+                      
+                      <div data-testid="alert-title" className="text-white font-bold text-xl text-center leading-snug">
+                        تم العثور على فرصة تحويل أفضل!
+                      </div>
+                      
+                      <div className="bg-[#0B1D3A] rounded-2xl p-5 mt-5 space-y-3 text-right">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-white/50">السعر السابق:</span>
+                          <span className="text-white/40 line-through">٣.٧٨</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-white/50">السعر الآن:</span>
+                          <span className="text-emerald-400 font-bold">٣.٦٥</span>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-5 text-center" data-testid="alert-savings-amount">
+                        <div className="text-white/60 text-sm">ستوفر</div>
+                        <div className="text-3xl font-extrabold text-[#C97B6B] mt-1">{expectedSavings} ريال</div>
+                      </div>
+                      
+                      <button 
+                        data-testid="proceed-to-execution-btn"
+                        onClick={() => setCurrentScreen('execution')}
+                        className="mt-6 w-full bg-[#C97B6B] text-white rounded-full py-4 font-bold text-base"
+                      >
+                        متابعة التحويل
+                      </button>
+                      
+                      <button 
+                        data-testid="back-to-monitoring-btn"
+                        onClick={() => setShowAlert(false)}
+                        className="mt-3 w-full text-center text-white/50 text-sm py-2 font-bold"
+                      >
+                        العودة للمراقبة
+                      </button>
+                    </motion.div>
+                  </div>
+                )}
+              </AnimatePresence>
             </motion.div>
           )}
 
           {currentScreen === 'execution' && (
-            <motion.div key="execution" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 flex flex-col items-center justify-center px-6">
-              <motion.div 
-                initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.2, bounce: 0.5 }}
-                className="w-24 h-24 bg-[#114B3A] rounded-full flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(17,75,58,0.3)] border-4 border-[#E8F5F1]"
-              >
-                <CheckCircle className="w-12 h-12 text-white" strokeWidth={2.5} />
-              </motion.div>
+            <motion.div key="execution" variants={pageVariants} initial="initial" animate="animate" exit="exit" className="flex-1 flex flex-col items-center justify-center relative overflow-hidden bg-[#0B1D3A] px-6 py-12 hide-scroll overflow-y-auto">
+              <GeometricBg />
               
-              <h2 className="text-2xl font-bold text-[#114B3A] text-center" data-testid="success-title">
-                تم التحويل بنجاح! 🎉
-              </h2>
-              <p className="text-gray-500 text-sm text-center mt-2 font-medium">
-                تم تنفيذ تحويلك بأفضل سعر صرف متاح
-              </p>
-              
-              <div className="bg-white rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.05)] w-full mt-8 overflow-hidden border border-gray-100">
-                <div className="h-1 bg-[#114B3A] w-full" />
-                <div className="p-6">
-                  <h3 className="text-sm font-bold text-gray-400 mb-5">ملخص العملية</h3>
-                  <div className="space-y-4">
-                    <div className="flex justify-between border-b border-gray-50 pb-3 text-sm">
-                      <span className="text-gray-500 font-medium">المبلغ المُحوَّل</span>
-                      <span className="font-bold text-[#114B3A]">٥٬٠٠٠ ريال سعودي</span>
-                    </div>
-                    <div className="flex justify-between border-b border-gray-50 pb-3 text-sm">
-                      <span className="text-gray-500 font-medium">سعر الصرف المُطبَّق</span>
-                      <span className="font-bold text-[#114B3A]">٣.٦٥</span>
-                    </div>
-                    <div className="flex justify-between border-b border-gray-50 pb-3 text-sm">
-                      <span className="text-gray-500 font-medium">المبلغ المستلم</span>
-                      <span className="font-bold text-[#114B3A]">١٬٣٢٥ دولار</span>
-                    </div>
+              <div className="relative z-10 w-full max-w-xs mx-auto text-center flex flex-col items-center">
+                <div className="relative">
+                  <motion.div 
+                    initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.15 }}
+                    className="w-20 h-20 bg-[#C97B6B] rounded-2xl rotate-3 flex items-center justify-center mx-auto relative z-10"
+                  >
+                    <CheckCircle size={36} color="white" strokeWidth={2.5} className="-rotate-3" />
+                  </motion.div>
+                  <div className="w-20 h-20 bg-[#C97B6B]/20 rounded-2xl absolute top-1 left-2 z-0" />
+                </div>
+                
+                <h2 data-testid="success-title" className="mt-6 text-white text-2xl font-extrabold">تم التحويل بنجاح</h2>
+                <p className="text-white/60 text-sm mt-2">تم تنفيذ تحويلك بأفضل سعر صرف متاح</p>
+                
+                <div className="bg-[#122244] border border-[#1A3060] rounded-2xl p-6 mt-8 w-full text-right">
+                  <div className="h-0.5 w-12 bg-[#C97B6B] mr-0 ml-auto mb-5 rounded-full" />
+                  
+                  <div className="flex justify-between items-baseline py-3 border-b border-white/5 text-sm">
+                    <span className="text-white/50">المبلغ المُحوَّل</span>
+                    <span className="text-white font-bold">٥٬٠٠٠ ريال</span>
+                  </div>
+                  <div className="flex justify-between items-baseline py-3 border-b border-white/5 text-sm">
+                    <span className="text-white/50">سعر الصرف</span>
+                    <span className="text-white font-bold">٣.٦٥</span>
+                  </div>
+                  <div className="flex justify-between items-baseline py-3 text-sm">
+                    <span className="text-white/50">المبلغ المستلم</span>
+                    <span className="text-white font-bold">١٬٣٢٥ دولار</span>
                   </div>
                   
-                  <div className="bg-[#FEF9E7] rounded-2xl px-5 py-4 mt-5 flex justify-between items-center border border-[#D4AF37]/20">
-                    <span className="text-sm text-[#114B3A] font-bold">💰 المبلغ الموفر</span>
-                    <span className="font-bold text-[#D4AF37] text-lg" data-testid="execution-savings-display">
-                      {expectedSavings} ريال
-                    </span>
+                  <div className="bg-[#C97B6B]/15 border border-[#C97B6B]/25 rounded-xl p-3 mt-2 flex justify-between items-center" data-testid="execution-savings-display">
+                    <span className="text-[#D9968A] font-bold">وُفِّر لك</span>
+                    <span className="text-[#C97B6B] text-xl font-extrabold">{expectedSavings} ريال</span>
                   </div>
                 </div>
+                
+                <div className="bg-[#0B1D3A] rounded-xl px-4 py-3 mt-4 text-center w-full">
+                  <div className="text-white/40 text-xs font-mono">TRF-٢٠٢٤-٠٨٧٤٣٢</div>
+                  <div className="text-white/30 text-xs mt-0.5">اليوم، ٩:٤٧ صباحاً</div>
+                </div>
+                
+                <div className="mt-8 w-full space-y-3">
+                  <button 
+                    data-testid="new-transfer-btn" 
+                    onClick={() => setCurrentScreen('home')}
+                    className="bg-[#C97B6B] text-white rounded-full py-4 font-bold text-base w-full transition-opacity hover:opacity-90"
+                  >
+                    تحويل جديد
+                  </button>
+                  <button className="border-2 border-[#C97B6B]/40 text-[#D9968A] rounded-full py-4 w-full font-bold text-base bg-transparent transition-colors hover:bg-white/5">
+                    مشاركة الإيصال
+                  </button>
+                </div>
               </div>
-              
-              <div className="bg-[#E8F5F1] rounded-2xl p-4 mt-5 w-full text-center border border-[#114B3A]/10">
-                <div className="text-xs text-gray-500 font-bold">رقم العملية: TRF-٢٠٢٤-٠٨٧٤٣٢</div>
-                <div className="text-xs text-gray-500 font-bold mt-1.5">الوقت: اليوم، ٩:٤٧ صباحاً</div>
-              </div>
-              
-              <motion.button 
-                whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                onClick={() => {
-                  setCurrentScreen('home');
-                  setTransferData({ ...transferData, amount: '5000' });
-                }}
-                data-testid="new-transfer-btn"
-                className="w-full bg-[#114B3A] text-white rounded-full py-5 text-lg font-bold shadow-xl mt-8"
-              >
-                تحويل جديد
-              </motion.button>
-              
-              <button className="w-full border-2 border-[#114B3A] text-[#114B3A] bg-transparent hover:bg-[#114B3A]/5 rounded-full py-4 text-sm font-bold shadow-sm mt-4 transition-colors">
-                مشاركة الإيصال
-              </button>
             </motion.div>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence>
-          {showAlert && currentScreen === 'monitoring' && (
-            <motion.div 
-               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-               className="absolute inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end justify-center"
-            >
-              <motion.div 
-                 initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                 className="bg-white w-full h-[90%] rounded-t-3xl p-8 flex flex-col items-center shadow-2xl relative"
-              >
-                 <div className="w-16 h-1.5 bg-gray-200 rounded-full mb-8 absolute top-4" />
-                 
-                 <div className="bg-[#FEF9E7] rounded-full p-5 mb-5 border border-[#D4AF37]/30 shadow-inner animate-bounce mt-4">
-                   <Bell className="w-12 h-12 text-[#114B3A]" />
-                 </div>
-                 
-                 <div className="bg-[#D4AF37] text-white px-5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 mb-5 shadow-lg shadow-[#D4AF37]/20">
-                   <Sparkles className="w-4 h-4" />
-                   فرصة ذهبية!
-                 </div>
-                 
-                 <h3 className="text-2xl font-bold text-center text-[#114B3A] mb-5 leading-tight" data-testid="alert-title">
-                   تم العثور على فرصة تحويل أفضل!
-                 </h3>
-                 
-                 <div className="bg-[#F8F9FA] rounded-3xl p-6 w-full space-y-4 mb-6 border border-gray-100 shadow-inner">
-                   <div className="flex justify-between items-center">
-                     <span className="text-sm text-gray-500 font-bold">السعر السابق:</span>
-                     <span className="text-gray-400 line-through text-xl font-bold">٣.٧٨</span>
-                   </div>
-                   <div className="h-px bg-gray-200 w-full" />
-                   <div className="flex justify-between items-center">
-                     <span className="text-sm text-[#114B3A] font-bold">السعر الآن:</span>
-                     <span className="text-[#114B3A] font-bold text-3xl">٣.٦٥</span>
-                   </div>
-                 </div>
-                 
-                 <div className="text-center w-full mb-auto mt-2">
-                   <div className="text-gray-500 text-sm font-bold mb-1">المبلغ الموفر</div>
-                   <div className="text-4xl font-extrabold text-[#D4AF37]" data-testid="alert-savings-amount">
-                     وفّرت {expectedSavings} ريال
-                   </div>
-                 </div>
-                 
-                 <div className="w-full mt-6">
-                   <motion.button 
-                     whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                     onClick={() => setCurrentScreen('execution')}
-                     data-testid="proceed-to-execution-btn"
-                     className="w-full bg-[#114B3A] text-white rounded-full py-5 text-lg font-bold shadow-xl mb-4"
-                   >
-                     متابعة التحويل
-                   </motion.button>
-                   
-                   <button 
-                     onClick={() => setShowAlert(false)}
-                     data-testid="back-to-monitoring-btn"
-                     className="w-full text-gray-400 text-sm font-bold py-3 hover:text-gray-600 transition-colors"
-                   >
-                     العودة للمراقبة
-                   </button>
-                 </div>
-              </motion.div>
-            </motion.div>
-          )}
         </AnimatePresence>
       </div>
     </div>
