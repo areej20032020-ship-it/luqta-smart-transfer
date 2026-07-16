@@ -3,12 +3,80 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { ArrowRight, Bell, Star, Zap, Eye, RefreshCw, CheckCircle, Lock, TrendingUp, Coins, Clock, Share2, Home, User } from 'lucide-react';
+import { ArrowRight, Bell, Star, Zap, Eye, RefreshCw, CheckCircle, Lock, TrendingUp, Coins, Clock, Share2, Home, User, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  ReferenceLine, ReferenceDot, ResponsiveContainer
+} from 'recharts';
+
+// ── Mock exchange rate data ──────────────────────────────────────────────────
+const RATE_DATA = [
+  { day: 'اليوم', rate: 0.2664, label: '0.2664' },
+  { day: '+1',    rate: 0.2669, label: '0.2669' },
+  { day: '+2',    rate: 0.2658, label: '0.2658' },
+  { day: '+3',    rate: 0.2681, label: '0.2681' },
+  { day: '+4',    rate: 0.2698, label: '0.2698' },
+  { day: '+5',    rate: 0.2687, label: '0.2687' },
+  { day: '+6',    rate: 0.2679, label: '0.2679' },
+];
+
+const STEPS = [
+  { id: 'home',       label: 'البداية',    n: 1 },
+  { id: 'details',    label: 'التفاصيل',   n: 2 },
+  { id: 'monitoring', label: 'المراقبة',   n: 3 },
+  { id: 'alert',      label: 'التنبيه',    n: 4 },
+  { id: 'execution',  label: 'التنفيذ',    n: 5 },
+];
+
+// Custom Tooltip for Recharts
+const RateTooltip = ({ active, payload, label }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-white border border-gray-100 rounded-xl shadow-lg px-3 py-2 text-right" dir="rtl">
+        <p className="text-xs text-gray-400 font-medium mb-0.5">{label}</p>
+        <p className="text-sm font-extrabold text-[#0A5C36]">{payload[0].value.toFixed(4)}</p>
+      </div>
+    );
+  }
+  return null;
+};
 
 export default function App() {
-  const [screen, setScreen] = useState('home');
+  const [screen, setScreen] = useState<'home'|'details'|'monitoring'|'alert'|'execution'>('home');
   const [executed, setExecuted] = useState(false);
+
+  const currentStep = STEPS.findIndex(s => s.id === screen);
+
+  // ── Step progress bar (shown on screens 2–5) ───────────────────────────────
+  const StepBar = () => (
+    <div className="flex items-center gap-0 px-4 py-3 bg-white border-b border-gray-100" dir="ltr">
+      {STEPS.map((step, i) => {
+        const done    = i < currentStep;
+        const active  = i === currentStep;
+        return (
+          <React.Fragment key={step.id}>
+            <div className="flex flex-col items-center">
+              <div className={cn(
+                "w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all",
+                done   ? "bg-[#0A5C36] text-white"
+                       : active ? "bg-[#0A5C36] text-white ring-4 ring-[#0A5C36]/20"
+                                : "bg-gray-100 text-gray-400"
+              )}>
+                {done ? <CheckCircle className="w-4 h-4" /> : step.n}
+              </div>
+              <span className={cn("text-[9px] mt-1 font-bold", active ? "text-[#0A5C36]" : done ? "text-[#0A5C36]/60" : "text-gray-300")}>
+                {step.label}
+              </span>
+            </div>
+            {i < STEPS.length - 1 && (
+              <div className={cn("flex-1 h-0.5 mb-3 mx-0.5 rounded transition-all", i < currentStep ? "bg-[#0A5C36]" : "bg-gray-100")} />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
 
   const renderHome = () => (
     <div className="flex flex-col min-h-[100dvh] bg-[#F8FAF9] flex-1">
@@ -96,18 +164,13 @@ export default function App() {
 
   const renderDetails = () => (
     <div className="flex flex-col min-h-[100dvh] bg-[#F8FAF9] flex-1">
-      <header className="flex justify-between items-center px-4 py-4 bg-white border-b border-gray-100 shrink-0">
-        <div className="w-16 flex items-center">
-          <span className="text-xs text-gray-400 font-bold bg-gray-50 px-2 py-1 rounded-md border border-gray-100">2/5</span>
-        </div>
+      <header className="flex justify-between items-center px-4 py-4 bg-white shrink-0">
         <h1 className="flex-1 text-center font-extrabold text-[#1A1A2E]">تفاصيل التحويل</h1>
-        <div className="w-16 flex justify-end items-center">
-          <button onClick={() => setScreen('home')} className="flex items-center gap-1 text-[#0A5C36] text-sm font-bold bg-green-50/50 px-2 py-1 rounded-md">
-            رجوع
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        <button onClick={() => setScreen('home')} className="flex items-center gap-1 text-[#0A5C36] text-sm font-bold">
+          رجوع <ArrowRight className="w-4 h-4" />
+        </button>
       </header>
+      <StepBar />
 
       <div className="flex-1 p-4 space-y-6 pb-24">
         <section>
@@ -222,18 +285,13 @@ export default function App() {
 
   const renderMonitoring = () => (
     <div className="flex flex-col min-h-[100dvh] bg-[#F8FAF9] flex-1">
-      <header className="flex justify-between items-center px-4 py-4 bg-white border-b border-gray-100 shrink-0">
-        <div className="w-16 flex items-center">
-          <span className="text-xs text-gray-400 font-bold bg-gray-50 px-2 py-1 rounded-md border border-gray-100">3/5</span>
-        </div>
+      <header className="flex justify-between items-center px-4 py-4 bg-white shrink-0">
         <h1 className="flex-1 text-center font-extrabold text-[#1A1A2E]">مراقبة سعر الصرف</h1>
-        <div className="w-16 flex justify-end items-center">
-          <button onClick={() => setScreen('details')} className="flex items-center gap-1 text-[#0A5C36] text-sm font-bold bg-green-50/50 px-2 py-1 rounded-md">
-            رجوع
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        <button onClick={() => setScreen('details')} className="flex items-center gap-1 text-[#0A5C36] text-sm font-bold">
+          رجوع <ArrowRight className="w-4 h-4" />
+        </button>
       </header>
+      <StepBar />
 
       <div className="p-4 flex-1 space-y-5 pb-28">
         {/* Status Badge */}
@@ -267,49 +325,67 @@ export default function App() {
           </Card>
         </div>
 
-        {/* Chart Section */}
+        {/* Chart Section — Recharts */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-          <h3 className="font-bold text-sm text-[#1A1A2E] mb-2">تطور السعر خلال الأسبوع</h3>
-          <div className="relative w-full h-44 mt-6" dir="ltr">
-            <svg className="w-full h-full overflow-visible" viewBox="0 0 300 100" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {/* Grid Lines */}
-              <line x1="0" y1="45" x2="300" y2="45" stroke="#F3F4F6" strokeWidth="1" />
-              <line x1="0" y1="70" x2="300" y2="70" stroke="#F3F4F6" strokeWidth="1" />
-
-              {/* Target Line */}
-              <line x1="0" y1="20" x2="300" y2="20" stroke="#C9A84C" strokeWidth="1.5" strokeDasharray="4 4" />
-              <text x="5" y="12" fill="#C9A84C" fontSize="10" fontWeight="bold">السعر المستهدف 0.2698</text>
-              
-              {/* Area Fill */}
-              <polygon points="0,70 50,60 100,75 150,55 200,20 250,30 300,45 300,100 0,100" fill="url(#chartFill)" />
-              {/* Line */}
-              <polyline points="0,70 50,60 100,75 150,55 200,20 250,30 300,45" fill="none" stroke="#10B981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              
-              {/* Current Point (Day 0) */}
-              <circle cx="0" cy="70" r="5" fill="white" stroke="#10B981" strokeWidth="2.5" />
-              
-              {/* Target Peak Point (Day 4) */}
-              <g transform="translate(200, 20)">
-                <polygon points="0,-7 7,0 0,7 -7,0" fill="#C9A84C" />
-              </g>
-            </svg>
-            
-            {/* X Axis Labels */}
-            <div className="flex justify-between mt-3 text-[10px] text-gray-400 font-bold" dir="ltr">
-              <span>اليوم</span>
-              <span>+1</span>
-              <span>+2</span>
-              <span>+3</span>
-              <span className="text-[#C9A84C] bg-amber-50 px-1 rounded">+4</span>
-              <span>+5</span>
-              <span>+6</span>
+          <div className="flex items-center justify-between mb-1">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#C9A84C] bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C] inline-block"></span>
+              الهدف 0.2698
             </div>
+            <h3 className="font-bold text-sm text-[#1A1A2E]">تطور السعر خلال الأسبوع</h3>
+          </div>
+          <div className="w-full h-44 mt-2" dir="ltr">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={RATE_DATA} margin={{ top: 10, right: 8, left: -28, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="rateGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%"  stopColor="#10B981" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
+                <XAxis
+                  dataKey="day"
+                  tick={{ fontSize: 10, fill: '#9CA3AF', fontWeight: 700 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0.2645, 0.2710]}
+                  tick={{ fontSize: 9, fill: '#9CA3AF' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => v.toFixed(3)}
+                />
+                <Tooltip content={<RateTooltip />} cursor={{ stroke: '#0A5C36', strokeWidth: 1, strokeDasharray: '4 4' }} />
+                <ReferenceLine
+                  y={0.2698}
+                  stroke="#C9A84C"
+                  strokeDasharray="5 4"
+                  strokeWidth={1.5}
+                  label={{ value: 'الهدف', position: 'insideTopRight', fill: '#C9A84C', fontSize: 9, fontWeight: 700 }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="rate"
+                  stroke="#10B981"
+                  strokeWidth={2.5}
+                  fill="url(#rateGrad)"
+                  dot={false}
+                  activeDot={{ r: 5, fill: '#0A5C36', stroke: '#fff', strokeWidth: 2 }}
+                />
+                {/* Peak marker at day +4 */}
+                <ReferenceDot
+                  x="+4"
+                  y={0.2698}
+                  r={6}
+                  fill="#C9A84C"
+                  stroke="#fff"
+                  strokeWidth={2}
+                  label={{ value: '★', position: 'top', fill: '#C9A84C', fontSize: 10 }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
@@ -357,21 +433,11 @@ export default function App() {
 
   const renderAlert = () => (
     <div className="flex flex-col min-h-[100dvh] bg-[#F8FAF9] relative overflow-hidden flex-1">
-      {/* Background glow effect */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#C9A84C]/10 rounded-full blur-3xl pointer-events-none"></div>
-
-      <header className="flex justify-between items-center px-4 py-4 bg-transparent relative z-10 shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded bg-[#0A5C36] flex items-center justify-center text-white font-bold shadow-sm">
-            <div className="w-4 h-4 border-2 border-white rounded-sm"></div>
-          </div>
-          <span className="font-bold text-[#1A1A2E] text-lg">بنك الخليج</span>
-        </div>
-        <button className="p-2 text-[#0A5C36] bg-green-50 rounded-full relative shadow-sm border border-green-100">
-          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-green-50"></span>
-          <Bell className="w-5 h-5" />
-        </button>
+      <header className="flex justify-between items-center px-4 py-4 bg-white relative z-10 shrink-0">
+        <h1 className="flex-1 text-center font-extrabold text-[#1A1A2E]">تنبيه ذكي</h1>
       </header>
+      <StepBar />
 
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center z-10">
         <div className="w-24 h-24 rounded-full bg-amber-50 flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(201,168,76,0.3)] animate-bounce relative border border-amber-100">
@@ -489,18 +555,13 @@ export default function App() {
 
     return (
       <div className="flex flex-col min-h-[100dvh] bg-[#F8FAF9] flex-1">
-        <header className="flex justify-between items-center px-4 py-4 bg-white border-b border-gray-100 shrink-0">
-          <div className="w-16 flex items-center">
-            <span className="text-xs text-gray-400 font-bold bg-gray-50 px-2 py-1 rounded-md border border-gray-100">5/5</span>
-          </div>
+        <header className="flex justify-between items-center px-4 py-4 bg-white shrink-0">
           <h1 className="flex-1 text-center font-extrabold text-[#1A1A2E]">تنفيذ التحويل</h1>
-          <div className="w-16 flex justify-end items-center">
-            <button onClick={() => setScreen('alert')} className="flex items-center gap-1 text-[#0A5C36] text-sm font-bold bg-green-50/50 px-2 py-1 rounded-md">
-              رجوع
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          <button onClick={() => setScreen('alert')} className="flex items-center gap-1 text-[#0A5C36] text-sm font-bold">
+            رجوع <ArrowRight className="w-4 h-4" />
+          </button>
         </header>
+        <StepBar />
 
         <div className="p-4 flex-1 space-y-6 pb-28">
           <Card className="bg-[#0A5C36] text-white border-none shadow-xl overflow-hidden relative rounded-2xl">
