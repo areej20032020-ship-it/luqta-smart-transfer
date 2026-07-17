@@ -1,0 +1,20 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "TBe_BCqD_ICLhcOu-9QiH"
+uri = "file://attached_assets/generated_images/luqta-logo-wordmark.png"
+type = "image"
+title = "لقطة — شعار كامل (أيقونة + اسم)"
+
+[[outputs]]
+id = "nMghMORz08g4jZjtKYGES"
+uri = "file://attached_assets/generated_images/luqta-logo-icon-navy.png"
+type = "image"
+title = "لقطة — أيقونة فقط (خلفية نيفي)"
+
+[[outputs]]
+id = "S8my9Ezf8qz7Ilv-GPYHq"
+uri = "file://attached_assets/generated_images/luqta-logo-icon-transparent.png"
+type = "image"
+title = "لقطة — أيقونة شفافة (PNG)"
