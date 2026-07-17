@@ -76,7 +76,7 @@ const NavBar: React.FC<{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontWeight: 800, color: 'white', fontSize: 15,
       }}>إ</div>
-      <span style={{ color: 'white', fontWeight: 700, fontSize: 15 }}>بنك إنماء</span>
+      <span style={{ color: 'white', fontWeight: 700, fontSize: 15 }}>لقطة</span>
     </div>
     {/* Centered title */}
     <span style={{
@@ -191,7 +191,7 @@ export default function App() {
       <div className="px-5 pt-6 pb-4 flex justify-between items-center relative z-10">
         <div className="flex items-center gap-2">
           <div className="w-[34px] h-[34px] bg-[#C97B6B] rounded-md flex items-center justify-center font-extrabold text-white text-[15px]">إ</div>
-          <span className="text-white font-bold text-base">بنك إنماء</span>
+          <span className="text-white font-bold text-base">لقطة</span>
         </div>
         <button className="bg-[#C97B6B] text-white rounded-full px-4 py-1.5 text-sm font-bold">
           تسجيل الدخول
@@ -203,7 +203,7 @@ export default function App() {
         <GeometricBg />
         <div className="relative z-10 px-6 pt-8 pb-12 text-right">
           <div className="inline-flex bg-[#C97B6B]/20 border border-[#C97B6B]/40 text-[#D9968A] rounded-full px-3 py-1 text-xs font-bold mb-4">
-            خدمة حصرية من بنك إنماء
+            خدمة حصرية من لقطة
           </div>
           <h1 className="text-4xl font-extrabold text-white leading-tight mb-2">
             لقطة<br />
