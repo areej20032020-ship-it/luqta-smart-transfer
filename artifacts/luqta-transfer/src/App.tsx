@@ -72,10 +72,8 @@ const NavBar: React.FC<{
     {/* Logo */}
     <div className="flex items-center gap-2">
       <div style={{
-        width: 34, height: 34, background: '#C97B6B', borderRadius: 6,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'white',
-      }}><Camera size={18} /></div>
+        width: 34, height: 34, borderRadius: 6, overflow: 'hidden',
+      }}><img src="/luqta-icon.png" alt="لقطة" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>
       <span style={{ color: 'white', fontWeight: 700, fontSize: 15 }}>لقطة</span>
     </div>
     {/* Centered title */}
@@ -190,7 +188,7 @@ export default function App() {
       {/* Header */}
       <div className="px-5 pt-6 pb-4 flex justify-between items-center relative z-10">
         <div className="flex items-center gap-2">
-          <div className="w-[34px] h-[34px] bg-[#C97B6B] rounded-md flex items-center justify-center text-white"><Camera size={18} /></div>
+          <div className="w-[34px] h-[34px] rounded-md overflow-hidden"><img src="/luqta-icon.png" alt="لقطة" className="w-full h-full object-cover" /></div>
           <span className="text-white font-bold text-base">لقطة</span>
         </div>
         <button className="bg-[#C97B6B] text-white rounded-full px-4 py-1.5 text-sm font-bold">
